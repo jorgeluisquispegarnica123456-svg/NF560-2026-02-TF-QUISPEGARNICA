@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Tour extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'categoria_id', 'guia_id', 'titulo', 'slug', 'descripcion',
@@ -32,12 +33,18 @@ class Tour extends Model
 
     public function servicios()
     {
-        return $this->belongsToMany(Servicio::class, 'servicio_tour');
+        return $this->belongsToMany(Servicio::class, 'servicio_tour')
+            ->withPivot(['precio_adicional', 'obligatorio']);
     }
 
     public function reservas()
     {
         return $this->hasMany(Reserva::class);
+    }
+
+    public function resenas()
+    {
+        return $this->hasMany(Resena::class);
     }
 
     public function getCuposDisponiblesAttribute()
@@ -52,6 +59,6 @@ class Tour extends Model
     public function scopeActivos($query)
     {
         return $query->where('activo', true)
-                     ->where('fecha_salida', '>', now());
+            ->where('fecha_salida', '>', now());
     }
 }

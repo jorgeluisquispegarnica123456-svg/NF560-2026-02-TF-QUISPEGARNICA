@@ -9,9 +9,11 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Spatie\Permission\Models\Role;
 
 class RegisteredUserController extends Controller
 {
@@ -40,7 +42,12 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-        ]);$user->assignRole('Turista');
+        ]);
+
+        if (Schema::hasTable('roles') && method_exists($user, 'assignRole')) {
+            $role = Role::firstOrCreate(['name' => 'Turista', 'guard_name' => 'web']);
+            $user->assignRole($role);
+        }
 
         event(new Registered($user));
 

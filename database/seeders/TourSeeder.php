@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Tour;
 use App\Models\Categoria;
 use App\Models\Servicio;
+use App\Models\Tour;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class TourSeeder extends Seeder
 {
@@ -16,12 +16,23 @@ class TourSeeder extends Seeder
         $catColonial = Categoria::where('slug', 'arquitectura-colonial')->first();
         $catAventura = Categoria::where('slug', 'aventura-y-naturaleza')->first();
         $guia = User::where('email', 'guia@turipotosi.com')->first();
-        $servicios = Servicio::pluck('id');
+        $servicios = Servicio::all();
+
+        $buildPivot = function ($items) {
+            $syncData = [];
+            foreach ($items as $idx => $servicio) {
+                $syncData[$servicio->id] = [
+                    'precio_adicional' => $idx === 0 ? 0.00 : ($idx + 1) * 15.00,
+                    'obligatorio' => $idx === 0,
+                ];
+            }
+            return $syncData;
+        };
 
         $t1 = Tour::firstOrCreate(
             ['slug' => 'expedicion-cerro-rico'],
             [
-                'categoria_id' => $catMineria->id,
+                'categoria_id' => $catMineria?->id,
                 'guia_id' => $guia?->id,
                 'titulo' => 'Expedición Interior Mina Cerro Rico',
                 'descripcion' => 'Recorrido guiado por las galerías históricas del Cerro Rico de Potosí con equipo completo de seguridad.',
@@ -32,12 +43,12 @@ class TourSeeder extends Seeder
                 'activo' => true,
             ]
         );
-        $t1->servicios()->sync($servicios->take(3));
+        $t1->servicios()->sync($buildPivot($servicios->take(3)));
 
         $t2 = Tour::firstOrCreate(
             ['slug' => 'ruta-casa-moneda-colonial'],
             [
-                'categoria_id' => $catColonial->id,
+                'categoria_id' => $catColonial?->id,
                 'guia_id' => $guia?->id,
                 'titulo' => 'Ruta Colonial y Casa Nacional de Moneda',
                 'descripcion' => 'Visita guiada por el casco viejo de la Villa Imperial, iglesias barrocas y la Casa de la Moneda.',
@@ -48,12 +59,12 @@ class TourSeeder extends Seeder
                 'activo' => true,
             ]
         );
-        $t2->servicios()->sync($servicios->take(2));
+        $t2->servicios()->sync($buildPivot($servicios->take(2)));
 
         $t3 = Tour::firstOrCreate(
             ['slug' => 'lagunas-del-kari-kari'],
             [
-                'categoria_id' => $catAventura->id,
+                'categoria_id' => $catAventura?->id,
                 'guia_id' => $guia?->id,
                 'titulo' => 'Trekking Lagunas Coloniales del Kari Kari',
                 'descripcion' => 'Caminata de altura por las represas coloniales y miradores naturales de la cordillera.',
@@ -64,6 +75,15 @@ class TourSeeder extends Seeder
                 'activo' => true,
             ]
         );
-        $t3->servicios()->sync($servicios);
+        $t3->servicios()->sync($buildPivot($servicios));
+
+        $actuales = Tour::count();
+        if ($actuales < 50) {
+            Tour::factory()->count(50 - $actuales)->create()->each(function (Tour $tour) use ($servicios, $buildPivot) {
+                if ($servicios->isNotEmpty()) {
+                    $tour->servicios()->sync($buildPivot($servicios->shuffle()->take(rand(1, $servicios->count()))));
+                }
+            });
+        }
     }
 }

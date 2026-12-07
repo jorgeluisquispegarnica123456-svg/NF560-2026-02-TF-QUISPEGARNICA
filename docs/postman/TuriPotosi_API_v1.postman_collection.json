@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "TuriPotosi API v1 - INF560",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@turipotosi.bo\",\"password\":\"Password123!\"}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Nuevo Turista\",\"email\":\"nuevo@turipotosi.bo\",\"password\":\"Password123!\",\"password_confirmation\":\"Password123!\"}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "Tours - Index (q & sort)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tours?q=Cerro&sort=-fecha&per_page=10"
+      }
+    },
+    {
+      "name": "Tours - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"categoria_id\":1,\"titulo\":\"Ruta del Plata\",\"descripcion\":\"Recorrido histórico\",\"precio\":120,\"duracion_horas\":4,\"cupo_maximo\":15,\"fecha_salida\":\"2026-12-20 09:00:00\"}"
+        },
+        "url": "{{baseUrl}}/tours"
+      }
+    },
+    {
+      "name": "Tours - Nested Reservas Store",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"cantidad_personas\":2,\"observacion\":\"Reserva desde Postman\"}"
+        },
+        "url": "{{baseUrl}}/tours/1/reservas"
+      }
+    },
+    {
+      "name": "Reservas - Confirmar (Transacción)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/reservas/1/confirmar"
+      }
+    },
+    {
+      "name": "Admin - Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/admin/stats"
+      }
+    }
+  ]
+}
